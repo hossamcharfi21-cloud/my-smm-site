@@ -26,8 +26,8 @@ def keep_alive():
     t = Thread(target=run)
     t.start()
 
-# --- الإعدادات ---
-API_TOKEN = os.getenv("BOT_TOKEN", "ضع_التوكن_الجديد_هنا")
+# --- الإعدادات (استبدل النص التالي بتوكن البوت الجديد من @BotFather) ---
+API_TOKEN = "ضع_التوكن_الجديد_هنا"
 ADMIN_ID = 6671521979
 CHANNELS = ['@BB_VBN', '@VPN_Dzz']
 
@@ -109,92 +109,4 @@ def check_sub(call):
         bot.answer_callback_query(
             call.id,
             "❌ لم تشترك في جميع القنوات بعد!",
-            show_alert=True
-        )
-
-
-@bot.message_handler(func=lambda message: True)
-def handle_all_messages(message):
-    user_id = message.from_user.id
-    text = (message.text or "").strip()
-
-    if not is_subscribed(user_id):
-        send_sub_prompt(message.chat.id)
-        return
-
-    # استقبال تفاصيل طلب الاستثمار خطوة بخطوة
-    if user_steps.get(user_id) == "waiting_details":
-        user_steps.pop(user_id, None)
-        user_requests[user_id] = text
-
-        bot.send_message(
-            message.chat.id,
-            "✅ تم تسجيل طلب الاستثمار بنجاح\n\n"
-            f"📝 التفاصيل:\n{text}\n\n"
-            "📌 الحالة: قيد المراجعة الأولية.",
-            reply_markup=main_keyboard()
-        )
-
-        # إشعار للأدمن إن أردت متابعة الطلبات
-        if ADMIN_ID and user_id != ADMIN_ID:
-            try:
-                bot.send_message(
-                    ADMIN_ID,
-                    f"📥 طلب استثمار جديد من المستخدم: {user_id}\n\n{text}"
-                )
-            except Exception:
-                pass
-        return
-
-    if text == '📊 استثمار جديد':
-        user_steps[user_id] = "waiting_details"
-        bot.send_message(
-            message.chat.id,
-            "✍️ أرسل تفاصيل طلب الاستثمار الآن:\n"
-            "• الباقة أو المجال\n"
-            "• المبلغ المبدئي\n"
-            "• المدة المستهدفة",
-            reply_markup=main_keyboard()
-        )
-
-    elif text == '💼 باقات الاستثمار':
-        bot.send_message(
-            message.chat.id,
-            "💼 الباقات الاستثمارية المتاحة:\n\n"
-            "1️⃣ الباقة التمهيدية: حد دخول مناسب ومتابعة دورية.\n"
-            "2️⃣ الباقة المتوسطة: فترة أطول وتنويع أوسع.\n"
-            "3️⃣ الباقة المتقدمة: تُصمم حسب رأس المال والهدف.\n\n"
-            "💡 للبدء اضغط على (📊 استثمار جديد).",
-            reply_markup=main_keyboard()
-        )
-
-    elif text == '📈 متابعة طلباتي':
-        last_req = user_requests.get(user_id)
-        if last_req:
-            msg = f"📈 آخر طلب مسجل لك:\n\n{last_req}\n\n📌 الحالة: قيد المراجعة."
-        else:
-            msg = "📈 لا توجد طلبات مسجلة لك حالياً."
-        bot.send_message(message.chat.id, msg, reply_markup=main_keyboard())
-
-    elif text == 'ℹ️ الشروط والمخاطر':
-        bot.send_message(
-            message.chat.id,
-            "ℹ️ الشروط وتنبيه المخاطر:\n\n"
-            "• الاستثمار يخضع لتقلبات السوق ولا توجد عوائد مضمونة أو خالية من الخسارة.\n"
-            "• يُنصح بتقسيم رأس المال وعدم استثمار أموال تحتاجها بشكل عاجل.\n"
-            "• لا تشارك أي بيانات سرية أو كلمات مرور.",
-            reply_markup=main_keyboard()
-        )
-
-    else:
-        bot.send_message(
-            message.chat.id,
-            "تم استلام رسالتك. استخدم الأزرار السفلية للتنقل بين أقسام الاستثمار:",
-            reply_markup=main_keyboard()
-        )
-
-
-if __name__ == "__main__":
-    keep_alive()
-    print("بوت الاستثمار يعمل الآن...")
-    bot.infinity_polling(none_stop=True)
+            show
