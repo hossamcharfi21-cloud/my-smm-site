@@ -1,32 +1,37 @@
-import collections
-if not hasattr(collections, 'MutableMapping'):
-    import collections.abc
-    collections.MutableMapping = collections.abc.MutableMapping
-    collections.Mapping = collections.abc.Mapping
-    collections.Callable = collections.abc.Callable
-
-import telebot
-from telebot import types
+import logging
 import os
-from flask import Flask
+import time
 from threading import Thread
 
-app = Flask('')
+import telebot
+from flask import Flask
+from telebot import types
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+app = Flask(__name__)
+
 
 @app.route('/')
 def home():
     return "I am alive!"
 
+
 def run():
     port = int(os.environ.get("PORT", 8080))
-    app.run(host='0.0.0.0', port=port)
+    app.run(host='0.0.0.0', port=port, use_reloader=False)
+
 
 def keep_alive():
-    t = Thread(target=run)
-    t.start()
+    Thread(target=run, daemon=True).start()
+
 
 # --- الإعدادات ---
-API_TOKEN = "8536497984:AAEaNFga0ZSDVWtVUOLjAk4te4afDgTUUHA"
+API_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
+if not API_TOKEN:
+    raise RuntimeError("Set the TELEGRAM_BOT_TOKEN environment variable before starting the bot.")
+
 ADMIN_ID = 6671521979
 CHANNELS = []
 
@@ -125,5 +130,13 @@ def handle_all_messages(message):
 
 if __name__ == "__main__":
     keep_alive()
-    print("بوت الاستثمار يعمل الآن...")
-    bot.infinity_polling(none_stop=True)
+    logger.info("بوت الاستثمار يعمل الآن...")
+    while True:
+        try:
+            bot.infinity_polling(none_stop=True, interval=0, timeout=20)
+        except KeyboardInterrupt:
+            logger.info("تم إيقاف البوت.")
+            break
+        except Exception:
+            logger.exception("توقف polling بشكل غير متوقع؛ ستتم إعادة المحاولة بعد 5 ثوانٍ.")
+            time.sleep(5)
